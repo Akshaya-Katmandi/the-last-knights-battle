@@ -1,207 +1,147 @@
 # The Last Knight's Battle
-
 ## Product Requirements Document (PRD)
 
-**Version:** 0.2  
-**Status:** Initial Draft  
-**Project Type:** AI-powered University Examination Preparation Platform
+### 1. Product Overview
 
-## 1. Product Overview
+The Last Knight's Battle is an AI-powered exam preparation system that helps university students identify important examination questions and generate structured, exam-ready answers.
 
-The Last Knight's Battle is an AI-powered university exam preparation platform that helps students organise study materials, understand difficult topics, prepare exam-ready answers, and plan their revision.
+The student uploads their syllabus. The system analyses it, discovers relevant Previous Year Question Papers (PYQs) using both its own repository and publicly accessible internet sources, and generates evidence-based important questions.
 
-Students can upload syllabi, lecture notes, textbooks, previous examination papers, and question banks.
+The student can then upload a question bank to generate answers based on marks and question type.
 
-The platform uses AI to retrieve information from uploaded materials and can supplement it with external knowledge when appropriate. It must clearly distinguish between information grounded in the student's course material and additional external explanations.
+### 2. Problem Statement
 
-## 2. Problem Statement
+Students often spend considerable time:
+- Searching for previous examination papers.
+- Identifying repeated and important questions.
+- Mapping questions to syllabus units.
+- Understanding how to structure answers for different marks.
+- Preparing answers from multiple study resources.
 
-University students often prepare for examinations using information scattered across PDFs, textbooks, lecture notes, and previous examination papers.
+The product aims to bring these activities into one connected workflow.
 
-This creates several problems:
+### 3. Target Users
 
-- Finding relevant information takes time.
-- Students struggle to prepare answers appropriate to different mark allocations.
-- General-purpose AI tools may provide information that does not match the student's syllabus.
-- Students cannot always distinguish official course content from additional explanations.
-- Identifying important topics and planning revision can be difficult.
+- University students preparing for semester examinations.
+- Initially focused on JNTU R25 and CSE.
+- Designed to support other regulations, branches and institutions in the future.
 
-The product aims to make study material searchable, explainable, and useful for examination preparation.
+Academic details must be extracted from documents where possible and confirmed by students when uncertain. Values must not be hardcoded as fixed university or branch options.
 
-## 3. Target Users
+### 4. Core User Workflow
 
-### Primary Users: Individual University Students
+#### Step 1: Syllabus Upload
+The student uploads their syllabus PDF.
 
-Students who want to upload course materials, ask questions, generate exam-style answers, practise previous questions, and organise revision.
+The system:
+- Extracts academic information.
+- Identifies subjects, subject codes, units and topics.
+- Allows the student to confirm uncertain information.
 
-### Secondary Users: Study Groups
+#### Step 2: PYQ Discovery
+The system discovers relevant previous question papers through two sources:
 
-Groups of students who may eventually want shared documents, common question banks, collaborative revision, and shared answer preparation.
+1. Internal PYQ repository.
+2. Publicly accessible internet sources.
 
-**Initial priority:** Build and validate the individual student workflow first. Add group collaboration after the core product works reliably.
+It then:
+- Checks regulation and subject relevance.
+- Extracts questions from discovered papers.
+- Identifies duplicate papers.
+- Records paper dates and source information.
+- Flags uncertain matches.
 
-## 4. Product Goals
+#### Step 3: Important Question Analysis
+The system:
+- Maps extracted questions to syllabus topics and units.
+- Groups semantically similar questions.
+- Identifies repeated questions and recurring concepts.
+- Analyses historical frequency and recency.
+- Ranks important questions using transparent evidence.
 
-1. Allow students to upload and organise study documents.
-2. Answer questions using uploaded material.
-3. Supplement answers with external knowledge when appropriate.
-4. Clearly label the source of every important piece of information.
-5. Generate answers for standard and custom mark allocations.
-6. Support question banks and previous examination papers.
-7. Establish a foundation for topic analysis and personalised revision.
+The system must not claim to predict the exact future examination paper.
 
-## 5. Core Features
+#### Step 4: Question Bank Upload
+The student uploads a question bank.
 
-### 5.1 The Scriptorium — Document Library
+The system:
+- Extracts individual questions.
+- Matches questions with the syllabus and important-question analysis.
+- Identifies question types.
+- Determines marks where available.
 
-Students can upload supported study documents, initially PDF files.
+#### Step 5: Answer Generation
+The system generates structured answers for:
+- 2 marks
+- 5 marks
+- 10 marks
+- 15 marks
+- Custom marks
 
-The system should extract readable text, store document metadata, track processing status, and make processed content available for search.
+Answer structure must depend on both marks and question type.
 
-### 5.2 Ask the Knight — Question Answering
+Examples include definitions, comparisons, explanations, diagrams, derivations and problem-solving.
 
-Students can ask questions about their subjects.
+Answers should distinguish course-material evidence from additional external knowledge and provide available source references.
 
-The system should:
+#### Step 6: Export
+Students can export their generated important questions and answer bank as PDF documents.
 
-- Search uploaded study materials.
-- Generate answers grounded in retrieved course content.
-- Cite source documents and pages where possible.
-- Supplement with external knowledge when useful.
-- Clearly separate course-grounded information from external explanations.
-- State when sufficient information is unavailable.
-- Avoid fabricated citations or unsupported claims.
+### 5. Core Modules
 
-### 5.3 Exam-Ready Answer Generation
+1. Academic and Syllabus Processing
+2. Document Management
+3. PYQ Discovery
+4. Question Extraction and Analysis
+5. Important Question Ranking
+6. Answer Generation
+7. PDF Export
 
-Students can request answers using:
+### 6. Technology Stack
 
-- Standard formats: 2, 5, 10, and 15 marks.
-- Custom mark allocations.
-
-Answers should:
-
-- Match the requested depth and structure.
-- Prioritise course-grounded information.
-- Clearly label external additions.
-- Include citations for supporting material.
-- Avoid padding with irrelevant information.
-
-Mark allocation is a guide to answer depth, not a guarantee of examination marks.
-
-### 5.4 Question Bank
-
-Students can store questions from previous papers and question banks, associate them with subjects, and use them to generate exam-ready answers.
-
-### 5.5 The Oracle — Examination Intelligence
-
-A later release may analyse historical examination papers to identify recurring questions, frequently examined topics, and trends.
-
-Predictions must be presented as estimates, not guarantees.
-
-### 5.6 Battle Intelligence — Preparation Tracking
-
-A later release may track syllabus coverage, reviewed topics, and areas requiring further attention.
-
-The system must not confuse having uploaded study material with having mastered it.
-
-### 5.7 The Final Night — Revision Planning
-
-A later release may generate adjustable revision plans based on available study time, remaining topics, and student priorities.
-
-## 6. Release Plan
-
-### MVP
-
-- PDF upload and processing.
-- Search across uploaded documents.
-- Question answering with course-material citations.
-- Optional external explanations, clearly labelled.
-- Standard and custom mark-based answer generation.
-- Basic question bank.
-
-### Version 2 — Examination Intelligence
-
-- Historical paper analysis.
-- Repeated-topic detection.
-- Topic frequency reports.
-- Transparent question-priority estimates.
-
-### Version 3 — Personalised Preparation
-
-- Personalised preparation tracking.
-- Weak-area analysis.
-- Revision planning.
-- Study-group collaboration.
-
-## 7. Source Accuracy and Trust Requirements
-
-- Course-material answers must be grounded in retrieved uploaded content.
-- External information must be visibly labelled as external.
-- The platform must not present external information as if it came from a university document.
-- Source references must point to the material actually used.
-- Page references should be included when reliable.
-- Conflicting sources must be disclosed.
-- Missing evidence must be communicated clearly.
-- Citations, quotations, and page numbers must never be fabricated.
-
-## 8. Non-Functional Requirements
-
-The system should be:
-
-- Reliable.
-- Secure.
-- Maintainable.
-- Responsive.
-- Traceable.
-- Extensible.
-
-Student documents must not be accessible to unauthorised users. Generated answers should retain enough source information to allow users to verify important claims.
-
-## 9. MVP Success Criteria
-
-A test user should be able to:
-
-1. Upload a supported PDF.
-2. See its processing status.
-3. Ask a question answered by uploaded material.
-4. Receive a response with accurate source references.
-5. Receive a clearly labelled external explanation when requested or useful.
-6. Distinguish course-grounded content from external content.
-7. Receive an honest insufficient-evidence response when neither source provides adequate support.
-8. Generate answers using standard and custom mark allocations.
-9. Use stored questions as inputs for answer generation.
-
-## 10. Assumptions and Open Decisions
-
-Initial assumptions:
-
-- PDF is the first supported document format.
-- Individual student workflows are the first implementation priority.
-- Uploaded course material is the primary source for exam preparation.
-- External knowledge is supplementary and must be labelled.
-- Standard mark formats are 2, 5, 10, and 15, with custom marks supported.
-
-Open decisions:
-
-- Which university and examination format should be our first test case?
-- Which external knowledge sources should be trusted?
-- Should students be able to disable external knowledge entirely?
-- What document size and upload limits should apply?
-- Which languages should the first release support?
-- When should study-group collaboration be introduced?
-
-## 11. Out of Scope for the MVP
-
-- Guaranteed examination predictions.
-- Automated grading that claims to reproduce examiner marks.
-- Full learning-management-system functionality.
-- Real-time group collaboration.
-- A dedicated mobile application.
-- Support for every university's examination format.
-
-## 12. Product Principle
-
-**Course material first. External knowledge second. Sources always visible.**
-
-The platform should help students learn more without confusing supplementary explanations with their official course content.
+- Frontend: Next.js and TypeScript
+- Backend: Python and FastAPI
+- Database: PostgreSQL
+- Database ORM: SQLAlchemy
+- PDF Processing: PyMuPDF
+- OCR: To be selected based on scanned-document requirements
+- AI: Existing LLM and embedding models
+- Testing: Pytest
+
+### 7. Accuracy and Reliability Requirements
+
+- Never fabricate PYQs or source references.
+- Verify paper relevance before including it in analysis.
+- Show the number of papers actually analysed.
+- Display source information for discovered papers.
+- Clearly distinguish verified and uncertain matches.
+- Do not describe historical frequency as a guarantee of future questions.
+- Identify when syllabus or paper content cannot be extracted reliably.
+- Do not generate unsupported claims about examination patterns.
+
+### 8. MVP Scope
+
+The first release will focus on:
+
+1. Syllabus PDF upload and extraction.
+2. Automatic PYQ discovery from internal and external sources.
+3. Question extraction and syllabus mapping.
+4. Unit-wise important question generation.
+5. Question bank upload.
+6. Mark-wise and question-type-specific answer generation.
+7. PDF export.
+
+### 9. Future Enhancements
+
+- Student accounts and saved preparation history.
+- Preparation progress tracking.
+- Personalised revision planning.
+- Weak-topic identification.
+- Study groups and collaboration.
+- Additional branches, regulations and institutions.
+
+### 10. Product Principle
+
+**The student provides the syllabus. The system discovers, analyses, organises and prepares the study material.**
+
+Evidence before prediction. Source-backed answers before unsupported AI generation.

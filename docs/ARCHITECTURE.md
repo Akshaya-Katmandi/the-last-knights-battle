@@ -1,222 +1,198 @@
-# The Last Knight's Battle — Technical Architecture
+# The Last Knight's Battle
+## Technical Architecture
 
-## 1. Project Overview
+### 1. Architecture Overview
 
-The Last Knight's Battle is an AI-powered university exam preparation platform focused initially on JNTU R25 CSE.
+The Last Knight's Battle uses a Modular Monolith architecture.
 
-The platform will help students understand study materials, generate exam-ready answers, analyze previous question papers, and prepare efficiently for examinations.
+The backend is one application organised into independent modules. This keeps development manageable while allowing future expansion.
 
-The architecture will be designed to support additional branches and university-specific academic variations in the future.
+### 2. Technology Stack
 
-## 2. Architecture Style
-
-**Selected Architecture: Modular Monolith**
-
-The application will initially use a single backend application organized into independent functional modules.
-
-Each module will have a clearly defined responsibility while sharing the same application and deployment environment.
-
-This approach keeps development and maintenance manageable while allowing future expansion into microservices if genuinely required.
-
-## 3. Technology Stack
-
-| Component | Technology | Purpose |
-|---|---|---|
-| Frontend | Next.js | User interface |
-| Frontend language | TypeScript | Type-safe frontend development |
-| Backend | Python | Application and AI logic |
-| Backend framework | FastAPI | API development |
-| Database | PostgreSQL | Structured data storage |
-| Vector search | pgvector | Semantic document retrieval |
-| PDF processing | PyMuPDF | PDF text extraction |
-| Testing | Pytest | Backend testing |
-
-## 4. High-Level Architecture
-
-The system consists of the following layers:
-
-### 4.1 Frontend Layer
-
-Built using Next.js and TypeScript.
-
-Responsibilities:
-- Student dashboard
-- User authentication screens
-- Academic selection
-- PDF uploads
-- Question and answer interface
-- Exam preparation tools
-
-### 4.2 Backend Layer
-
-Built using Python and FastAPI.
-
-Responsibilities:
-- Handle frontend requests
-- Manage application logic
-- Process uploaded documents
-- Coordinate AI operations
-- Manage academic information
-- Generate exam-ready answers
-
-### 4.3 Database Layer
-
-Built using PostgreSQL with pgvector.
-
-Responsibilities:
-- Store user information
-- Store academic structures
-- Store subject information
-- Store document metadata
-- Store extracted document sections and embeddings
-- Store question banks and preparation records
-
-### 4.4 Document Processing Layer
-
-Initially uses PyMuPDF.
-
-Responsibilities:
-- Extract text from PDF files
-- Preserve page references
-- Split documents into smaller sections
-- Prepare content for AI retrieval
-
-### 4.5 AI and Retrieval Layer
-
-Uses Retrieval-Augmented Generation (RAG).
-
-Responsibilities:
-- Retrieve relevant study material
-- Generate embeddings for semantic search
-- Find relevant document sections
-- Generate answers using retrieved evidence
-- Provide source references
-- Clearly distinguish course material from external knowledge
-
-## 5. Backend Module Structure
-
-The backend will initially contain these modules:
-
-| Module | Responsibility |
+| Layer | Technology |
 |---|---|
-| Users | User accounts and authentication |
-| Academics | University, regulation, branch, semester and subject information |
-| Documents | Uploading and processing study materials |
-| AI | Retrieval and answer generation |
-| Exams | Question banks and marks-based answer generation |
-| Analytics | Preparation progress and topic analysis |
+| Frontend | Next.js |
+| Frontend language | TypeScript |
+| Backend | Python + FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| PDF processing | PyMuPDF |
+| OCR | To be selected |
+| AI | LLM and embedding models |
+| Testing | Pytest |
 
-## 6. Academic Data Structure
+### 3. High-Level System Workflow
 
-Academic information must be configurable rather than hardcoded.
+1. Student uploads a syllabus PDF.
+2. Document processing extracts academic details, subjects, units and topics.
+3. Student confirms uncertain academic information.
+4. PYQ discovery searches the internal repository and public internet sources.
+5. Discovered papers undergo relevance checks and duplicate detection.
+6. Question extraction identifies individual questions.
+7. Question analysis maps questions to syllabus topics and groups similar questions.
+8. Ranking produces evidence-based important questions.
+9. Student uploads a question bank.
+10. Answer generation creates marks-specific and question-type-specific answers.
+11. Students can export results as PDF.
 
-Proposed hierarchy:
+### 4. Backend Modules
 
-University → Regulation → Course → Branch → Semester → Subject
+#### 4.1 Academics Module
+Responsibilities:
+- Academic profile management.
+- Institution, regulation, branch and semester information.
+- Syllabus structure and subject management.
+- Confirmation of extracted academic details.
 
-Each subject may contain:
-- Official syllabus
-- Study materials
-- Previous question papers
-- Question bank
-- Exam pattern information
+Academic values are stored as data, not hardcoded constants.
 
-University-specific variations must be represented explicitly. The system must not assume that every JNTU institution follows identical academic documents.
+#### 4.2 Documents Module
+Responsibilities:
+- PDF uploads.
+- Document metadata and storage.
+- Text extraction.
+- Scanned PDF detection.
+- OCR integration where required.
 
-## 7. Core Application Modules
+#### 4.3 PYQ Discovery Module
+Responsibilities:
+- Search the internal PYQ repository.
+- Discover publicly accessible papers online.
+- Record original source URLs and paper metadata.
+- Check regulation, subject and examination relevance.
+- Detect duplicate papers.
+- Track verification status.
 
-### Ask the Knight
-Question answering based on uploaded study material with page-level citations.
+#### 4.4 Question Analysis Module
+Responsibilities:
+- Extract individual questions from papers.
+- Identify question boundaries and marks.
+- Map questions to syllabus topics and units.
+- Group semantically similar questions.
+- Analyse frequency and recency.
+- Rank important questions with supporting evidence.
 
-### The Scriptorium
-Exam-ready answers for 2, 5, 10, 15 and custom marks.
+#### 4.5 Answer Generation Module
+Responsibilities:
+- Process uploaded question banks.
+- Identify question types.
+- Match questions with syllabus and relevant material.
+- Generate answers for 2, 5, 10, 15 and custom marks.
+- Structure answers according to question type.
+- Provide source references.
 
-### The Oracle
-Historical question-paper analysis and transparent topic prioritization.
+#### 4.6 Users Module
+Responsibilities:
+- Student registration.
+- Authentication.
+- User profile management.
+- Ownership and access control.
 
-### Battle Intelligence
-Syllabus coverage, preparation gaps and topic-level progress.
+### 5. PYQ Discovery Architecture
 
-### The Final Night
-Last-minute revision planning and active recall.
+The discovery system combines two sources.
 
-## 8. RAG Processing Workflow
+**Internal Repository**
+- Stores collected question papers.
+- Maintains paper metadata.
+- Reuses previously verified papers.
+- Supports subject and regulation-based retrieval.
 
-1. Student uploads a PDF.
-2. Backend receives the document.
-3. PDF processing extracts text and page numbers.
-4. Extracted text is divided into smaller sections.
-5. Sections are converted into embeddings.
-6. Embeddings and document metadata are stored.
-7. Student asks a question.
-8. Relevant sections are retrieved.
-9. AI generates an answer using the retrieved evidence.
-10. Answer and source references are returned to the student.
+**External Discovery**
+- Searches public internet sources.
+- Prioritises official university sources.
+- Retrieves accessible documents.
+- Records source URLs and discovery metadata.
 
-External knowledge must be clearly labelled and must never be presented as uploaded course material.
+**Combined Processing**
+- Merge internal and external results.
+- Detect duplicate documents.
+- Validate paper relevance.
+- Extract questions.
+- Maintain provenance and verification status.
 
-If adequate supporting evidence is unavailable, the system must communicate that limitation instead of inventing citations.
+Uncertain papers must not silently enter verified analysis.
 
-## 9. Security and Reliability
+### 6. Question Analysis Pipeline
 
-The application should eventually support:
+The pipeline consists of:
 
-- Secure user authentication
-- User-specific document access
-- File type and size validation
-- Safe document processing
-- API input validation
-- Error handling
-- Automated testing
-- Protection of personal information
+1. Question extraction.
+2. Question segmentation.
+3. Topic identification.
+4. Syllabus mapping.
+5. Semantic grouping.
+6. Frequency calculation.
+7. Recency analysis.
+8. Evidence-based ranking.
 
-## 10. Development Strategy
+Historical frequency is an indicator, not a prediction guarantee.
 
-Development will proceed incrementally.
+### 7. Answer Generation Pipeline
 
-**Phase 1 — Foundation**
-- Repository structure
-- Frontend setup
-- Backend setup
-- Database setup
+1. Extract questions from the question bank.
+2. Identify marks and question type.
+3. Match questions with syllabus topics.
+4. Retrieve relevant study content.
+5. Generate a structured answer.
+6. Validate source references.
+7. Return the answer for review and export.
 
-**Phase 2 — Document Management**
-- PDF upload
-- PDF text extraction
-- Document storage
+Answer depth depends on marks. Answer structure depends on question type.
 
-**Phase 3 — Ask the Knight**
-- Embeddings
-- Vector search
-- RAG implementation
-- Page-level citations
+### 8. Data Architecture
 
-**Phase 4 — The Scriptorium**
-- Question bank management
-- Marks-based answer generation
+Initial database entities:
 
-**Phase 5 — The Oracle**
-- Historical paper analysis
-- Topic prioritization
+- Users
+- AcademicProfiles
+- Syllabi
+- Subjects
+- SyllabusUnits
+- SyllabusTopics
+- Documents
+- QuestionPapers
+- PaperSources
+- ExtractedQuestions
+- QuestionGroups
+- ImportantQuestionRankings
+- QuestionBanks
+- GeneratedAnswers
 
-**Phase 6 — Preparation Intelligence**
-- Syllabus coverage
-- Weak-area analysis
-- Revision planning
+Relationships and constraints will be defined during database implementation.
 
-## 11. Future Expansion
+### 9. Reliability and Security
 
-The architecture should allow:
-- Additional engineering branches
-- University-specific academic configurations
-- Study group collaboration
-- Personalized preparation
-- Additional AI and machine learning capabilities
+- Keep database credentials in environment variables.
+- Validate uploaded file types and sizes.
+- Restrict access to user-owned documents.
+- Preserve original source URLs and paper metadata.
+- Detect duplicates.
+- Track document processing failures.
+- Avoid fabricated citations.
+- Distinguish verified information from uncertain information.
+- Respect external website access rules and document copyright.
 
-## 12. Architecture Principle
+### 10. Development Strategy
 
-Build a reliable, modular foundation first.
+**Phase 1:** Syllabus processing.
 
-Prioritize source accuracy, explainability, maintainability and academic relevance over unnecessary technical complexity.
+**Phase 2:** Internal and external PYQ discovery.
 
-**Product principle: Course material first. External knowledge second. Sources always visible.**
+**Phase 3:** Question extraction, syllabus mapping and importance ranking.
+
+**Phase 4:** Question-bank processing and answer generation.
+
+**Phase 5:** Frontend, testing and deployment.
+
+### 11. Future Expansion
+
+- More regulations and institutions.
+- More academic branches.
+- Student preparation analytics.
+- Personalised revision planning.
+- Study groups and collaboration.
+
+### 12. Core Architecture Principle
+
+**One student workflow, two PYQ sources, evidence-based question analysis and structured answer generation.**
