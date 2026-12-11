@@ -31,3 +31,6 @@ build/
 .pytest_cache/
 .coverage
 htmlcov/
+# Local test PDFs and uploaded documents
+backend/sample_files/
+backend/data/

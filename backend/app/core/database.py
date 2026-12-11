@@ -1,31 +1,46 @@
 import os
 
+from dotenv import load_dotenv
+from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+
+load_dotenv()
 
 
 class Base(DeclarativeBase):
     pass
 
 
-DATABASE_URL = "postgresql+psycopg://localhost:5432/last_knights_battle"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql+psycopg://localhost:5432/last_knights_battle",
+).strip()
 
-engine = (
-    create_engine(DATABASE_URL)
-    if DATABASE_URL
-    else None
-)
-
-SessionLocal = (
-    sessionmaker(
+if not DATABASE_URL:
+    engine = None
+    SessionLocal = None
+else:
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+    )
+    SessionLocal = sessionmaker(
         bind=engine,
         autoflush=False,
-        autocommit=False
+        autocommit=False,
+        expire_on_commit=False,
     )
-    if engine
-    else None
-)
+
+
 def get_db():
+    if SessionLocal is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Database is not configured. Set DATABASE_URL in the environment.",
+        )
+
     db = SessionLocal()
     try:
         yield db
